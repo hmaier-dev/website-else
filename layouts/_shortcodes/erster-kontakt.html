@@ -31,11 +31,11 @@ Solange es leer ist, erscheint ein Platzhalter.
 			<p class="max-w-xl text-xl leading-relaxed text-ink/80 sm:text-2xl">
 				Poetin, Moderatorin, Workshop-Leiterin &amp; Organisatorin aus Leipzig.
 				Hier erwartet dich eine vielfältige Person mit zahlreichen Talenten. Nimm dir Zeit und stöbere ein bisschen.
-				<span class="mt-2 block font-headline font-bold text-ink">In Liebe, Else ♥</span>
+				<span class="mt-2 block font-headline font-bold text-ink">In Liebe, Else <span aria-hidden="true">♥</span></span>
 			</p>
 			<div class="flex flex-wrap gap-3 md:justify-end">
-				<a class="btn-ink" href="{{ "/events/overview" | relURL }}">Nächste Termine →</a>
-				<a class="btn-accent" href="{{ "/kontakt" | relURL }}">Else buchen ✦</a>
+				<a class="btn-ink" href="{{ "/events/overview" | relURL }}">Nächste Termine <span aria-hidden="true">→</span></a>
+				<a class="btn-accent" href="{{ "/kontakt" | relURL }}">Else buchen <span aria-hidden="true">✦</span></a>
 			</div>
 		</div>
 
@@ -60,11 +60,12 @@ Solange es leer ist, erscheint ein Platzhalter.
 		</div>
 	</div>
 
-	<div class="overflow-hidden border-y-2 border-ink bg-lilac-500 py-4 text-paper" aria-hidden="true">
-		<div class="flex w-max animate-marquee gap-10 whitespace-nowrap font-headline text-3xl font-extrabold uppercase tracking-tight sm:text-4xl">
+	<div class="marquee relative overflow-hidden border-y-2 border-ink bg-lilac-500 py-4 text-paper">
+		<div aria-hidden="true" class="flex w-max animate-marquee gap-10 whitespace-nowrap font-headline text-3xl font-extrabold uppercase tracking-tight sm:text-4xl">
 			{{ range seq 2 }}
 			<span>Poetry Slam</span><span class="text-lime">✦</span><span>Moderation</span><span class="text-lime">✦</span><span>Late Night Show</span><span class="text-lime">✦</span><span>Workshops</span><span class="text-lime">✦</span><span>Events</span><span class="text-lime">✦</span>
 			{{ end }}
 		</div>
+		{{ partial "laufband-knopf.html" . }}
 	</div>
 </section>

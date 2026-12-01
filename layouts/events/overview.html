@@ -11,13 +11,13 @@
 		<div id="hero-details" class="mt-10 hidden flex-col gap-6 sm:flex-row sm:items-center">
 			<div class="flex items-center gap-3 rounded-full border-2 border-ink bg-white px-5 py-3 shadow-pop-sm">
 				<svg class="h-6 w-6 text-lilac-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
-				<span id="hero-date" class="font-headline font-bold"></span>
+				<span class="sr-only">Datum: </span><span id="hero-date" class="font-headline font-bold"></span>
 			</div>
 			<div class="flex items-center gap-3 rounded-full border-2 border-ink bg-white px-5 py-3 shadow-pop-sm">
 				<svg class="h-6 w-6 text-lilac-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path><path d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
-				<span class="font-headline font-bold"><span id="hero-place"></span>, <span id="hero-city"></span></span>
+				<span class="sr-only">Ort: </span><span class="font-headline font-bold"><span id="hero-place"></span>, <span id="hero-city"></span></span>
 			</div>
-			<a href="" id="hero-link" class="btn-ink" hidden>Mehr Infos →</a>
+			<a href="" id="hero-link" class="btn-ink" hidden>Mehr Infos<span class="sr-only" id="hero-link-name"></span> <span aria-hidden="true">→</span></a>
 			<span id="hero-nolink" class="rounded-full border-2 border-dashed border-ink/50 px-5 py-3 font-headline font-bold text-ink/70" hidden>{{ .Params.text_ohne_link | default "Infos folgen bald" }}</span>
 		</div>
 	</div>
@@ -30,18 +30,18 @@
 			<h2 class="text-4xl font-extrabold tracking-tight sm:text-6xl">Die nächsten <span class="marker">Termine</span></h2>
 			<p class="mt-4 max-w-md text-lg text-ink/70">Verpasse nichts: Hier findest du meine nächsten Slams, Auftritte und Workshops.</p>
 		</div>
-		<a href="{{ "/events/next" | relURL }}" class="btn-lilac self-start md:self-auto">Alle Termine →</a>
+		<a href="{{ "/events/next" | relURL }}" class="btn-lilac self-start md:self-auto">Alle Termine <span aria-hidden="true">→</span></a>
 	</div>
-	<div id="next-events-cards-wrapper" class="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3"></div>
+	<ul id="next-events-cards-wrapper" role="list" aria-busy="true" class="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3"></ul>
 </section>
 
 <!-- Vergangene Termine (per JS befüllt) -->
 <section class="mx-auto max-w-7xl px-4 pb-8 sm:px-6">
 	<h2 class="mb-8 flex items-center gap-4 text-2xl font-extrabold tracking-tight">
 		Vergangene Termine
-		<span class="h-0.5 flex-1 bg-ink/15"></span>
+		<span aria-hidden="true" class="h-0.5 flex-1 bg-ink/15"></span>
 	</h2>
-	<div id="prev-events-cards-wrapper" class="space-y-4"></div>
+	<ul id="prev-events-cards-wrapper" role="list" class="space-y-4"></ul>
 </section>
 
 <script id="overview-texts" type="application/json">{{ dict "noLink" (.Params.text_ohne_link | default "Infos folgen bald") "last" (.Params.text_zuletzt | default "Zuletzt auf der Bühne") | jsonify | safeJS }}</script>

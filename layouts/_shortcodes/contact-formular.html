@@ -7,14 +7,17 @@ Kontaktformular (sendet an das Go-Backend unter /mailbox/contact)
 		<div class="relative overflow-hidden p-8 sm:p-12">
 			<div aria-hidden="true" class="absolute -bottom-20 -left-20 h-64 w-64 rounded-full bg-lilac-500/60 blur-2xl"></div>
 			<span class="sticker relative -rotate-2">Kontakt</span>
-			<h2 class="relative mt-6 text-4xl font-extrabold leading-[1.05] tracking-tight !text-paper sm:text-6xl">Lass uns was <span class="text-lime">zusammen</span> machen!</h2>
+			<h2 id="contact-heading" class="relative mt-6 text-4xl font-extrabold leading-[1.05] tracking-tight !text-paper sm:text-6xl">Lass uns was <span class="text-lime">zusammen</span> machen!</h2>
 			<p class="relative mt-6 max-w-md text-lg text-paper/75">Moderation, Auftritt, Workshop oder einfach eine Frage? Schreib mir. Ich melde mich so schnell wie möglich.</p>
 		</div>
 
 		<form hx-post="/mailbox/contact"
 		      hx-swap="none"
-		      hx-on::after-request="if (event.detail.successful) { this.reset(); this.querySelector('[data-ok]').hidden = false; this.querySelector('[data-err]').hidden = true } else { const e = this.querySelector('[data-err]'); e.textContent = (event.detail.xhr && event.detail.xhr.status && event.detail.xhr.status < 500 && event.detail.xhr.responseText) || 'Das hat leider nicht geklappt. Versuch es bitte später nochmal.'; e.hidden = false; this.querySelector('[data-ok]').hidden = true }"
+		      hx-on::after-request="const ok = this.querySelector('[data-ok]'), err = this.querySelector('[data-err]'); if (event.detail.successful) { this.reset(); err.replaceChildren(); ok.replaceChildren(Object.assign(document.createElement('p'), { className: 'rounded-2xl border-2 border-ink bg-lime px-4 py-3 font-semibold', textContent: 'Danke! Deine Nachricht ist angekommen.' })) } else { const x = event.detail.xhr; ok.replaceChildren(); err.replaceChildren(Object.assign(document.createElement('p'), { className: 'rounded-2xl border-2 border-ink bg-white px-4 py-3 font-semibold', textContent: (x && x.status && x.status < 500 && x.responseText) || 'Das hat leider nicht geklappt. Versuch es bitte später nochmal.' })) }"
+		      aria-labelledby="contact-heading"
 		      class="relative flex flex-col gap-5 bg-lilac-300 p-8 text-ink sm:p-12 lg:border-l-2 lg:border-ink">
+
+			<p class="text-sm">Alle Felder sind Pflichtfelder.</p>
 
 			<!-- Spam-Falle: für Menschen unsichtbar, Bots füllen es aus -->
 			<div aria-hidden="true" class="absolute -left-[9999px] h-0 w-0 overflow-hidden">
@@ -42,10 +45,11 @@ Kontaktformular (sendet an das Go-Backend unter /mailbox/contact)
 				<span>Ich stimme der Verarbeitung meiner Daten gemäß der <a href='{{ "/impressum" | relURL }}' class="font-semibold underline">Datenschutzerklärung</a> zu.</span>
 			</label>
 
-			<button type="submit" class="btn-ink w-full !py-4 !text-lg">Abschicken ✦</button>
+			<button type="submit" class="btn-ink w-full !py-4 !text-lg">Abschicken <span aria-hidden="true">✦</span></button>
 
-			<p data-ok hidden class="rounded-2xl border-2 border-ink bg-lime px-4 py-3 font-semibold" role="status">Danke! Deine Nachricht ist angekommen.</p>
-			<p data-err hidden class="rounded-2xl border-2 border-ink bg-white px-4 py-3 font-semibold" role="alert">Das hat leider nicht geklappt. Versuch es bitte später nochmal.</p>
+			<!-- Rückmeldungen: die Bereiche sind immer da, damit Bildschirmleser neue Texte sicher ansagen -->
+			<div data-ok role="status"></div>
+			<div data-err role="alert"></div>
 		</form>
 	</div>
 </section>

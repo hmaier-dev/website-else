@@ -27,10 +27,11 @@ var weekdays = [...]string{"So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"}
 var months = [...]string{"Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"}
 
 var adminTmpl = template.Must(template.New("admin").Funcs(template.FuncMap{
-	"day":     func(t time.Time) string { return t.Format("02") },
-	"month":   func(t time.Time) string { return months[t.Month()-1] },
-	"weekday": func(t time.Time) string { return weekdays[t.Weekday()] },
-	"year":    func(t time.Time) int { return t.Year() },
+	"day":      func(t time.Time) string { return t.Format("02") },
+	"month":    func(t time.Time) string { return months[t.Month()-1] },
+	"weekday":  func(t time.Time) string { return weekdays[t.Weekday()] },
+	"year":     func(t time.Time) int { return t.Year() },
+	"longDate": longDate,
 }).ParseFS(adminFS, "templates/admin-events.html"))
 
 // AdminEvent ist ein Termin, wie ihn die Verwaltung anzeigt und bearbeitet.

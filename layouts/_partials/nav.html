@@ -2,8 +2,8 @@
 	<nav class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6" aria-label="Hauptnavigation">
 
 		<a href="{{ "/" | relURL }}" class="group flex items-center gap-2 font-headline text-2xl font-extrabold tracking-tight">
-			<span class="grid h-10 w-10 place-items-center rounded-full border-2 border-ink bg-lilac-300 text-lg shadow-pop-sm transition-transform group-hover:rotate-12">E</span>
-			<span>Einfach&nbsp;Else<span class="text-lilac-500">.</span></span>
+			<span aria-hidden="true" class="grid h-10 w-10 place-items-center rounded-full border-2 border-ink bg-lilac-300 text-lg shadow-pop-sm transition-transform group-hover:rotate-12">E</span>
+			<span>Einfach&nbsp;Else<span class="text-lilac-500" aria-hidden="true">.</span><span class="sr-only"> – zur Startseite</span></span>
 		</a>
 
 		<ul class="hidden items-center gap-1 lg:flex">
@@ -31,7 +31,7 @@
 		</ul>
 
 		<div class="flex items-center gap-2">
-			<a href="{{ "/kontakt" | relURL }}" class="btn-accent hidden sm:inline-flex !px-5 !py-2.5">Buchen&nbsp;✦</a>
+			<a href="{{ "/kontakt" | relURL }}" class="btn-accent hidden sm:inline-flex !px-5 !py-2.5">Buchen<span aria-hidden="true">&nbsp;✦</span></a>
 			<button type="button" id="menu-toggle" class="grid h-11 w-11 place-items-center rounded-full border-2 border-ink bg-white shadow-pop-sm lg:hidden" aria-expanded="false" aria-controls="mobile-menu" aria-label="Menü öffnen">
 				<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path class="menu-open" d="M4 7h16M4 12h16M4 17h16"/><path class="menu-close hidden" d="M6 6l12 12M18 6L6 18"/></svg>
 			</button>
@@ -52,7 +52,7 @@
 				{{ end }}
 			</li>
 			{{ end }}
-			<li class="pt-4"><a href="{{ "/kontakt" | relURL }}" class="btn-accent w-full !text-lg">Jetzt buchen ✦</a></li>
+			<li class="pt-4"><a href="{{ "/kontakt" | relURL }}" class="btn-accent w-full !text-lg">Jetzt buchen <span aria-hidden="true">✦</span></a></li>
 		</ul>
 	</div>
 </header>
@@ -70,6 +70,26 @@
 		};
 		btn.addEventListener("click", () => setOpen(menu.classList.contains("hidden")));
 		menu.querySelectorAll("a").forEach(a => a.addEventListener("click", () => setOpen(false)));
+
+		// Escape schließt das Handy-Menü und die Untermenüs (WCAG 1.4.13)
+		document.addEventListener("keydown", e => {
+			if (e.key !== "Escape") return;
+			if (!menu.classList.contains("hidden")) {
+				setOpen(false);
+				btn.focus();
+			}
+			const item = e.target.closest?.(".group\\/item");
+			if (item) {
+				const sub = item.querySelector("ul");
+				if (sub) sub.style.visibility = "hidden";
+				item.querySelector("a").focus();
+			}
+		});
+		document.querySelectorAll(".group\\/item").forEach(item => {
+			const reset = () => { const sub = item.querySelector("ul"); if (sub) sub.style.visibility = ""; };
+			item.addEventListener("mouseleave", reset);
+			item.addEventListener("focusout", e => { if (!item.contains(e.relatedTarget)) reset(); });
+		});
 
 		// Aktuelle Seite markieren
 		const normalize = p => (p.length > 1 && p.endsWith("/") ? p.slice(0, -1) : p);

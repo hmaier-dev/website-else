@@ -12,7 +12,7 @@
     {{- $box = 1.3334 -}}
   {{- end -}}
 {{- end -}}
-<div class="not-prose my-10 grid items-center gap-8 md:grid-cols-5 md:gap-12">
+<div class="not-prose my-10 grid grid-cols-1 items-center gap-8 md:grid-cols-5 md:gap-12">
 	<figure class="md:col-span-2 {{ if not $left }}md:order-2{{ end }}">
 		<div class="relative overflow-hidden rounded-3xl border-2 border-ink shadow-pop transition-transform duration-300 hover:rotate-0 {{ if $left }}-rotate-2{{ else }}rotate-2{{ end }}">
 			{{ partial "img.html" (dict "src" $src "alt" (or $info.beschreibung (.ctx.Get "alt")) "class" (printf "%s w-full object-cover" $aspectClass) "width" 420 "box" $box) }}

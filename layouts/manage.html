@@ -9,21 +9,23 @@
 			<span class="sticker -rotate-2 bg-white max-sm:hidden">{{ .Params.kicker }}</span>
 			<h1 class="text-4xl font-extrabold tracking-tight sm:mt-4 sm:text-6xl">{{ .Title }}</h1>
 		</div>
-		<nav class="grid w-full grid-cols-3 gap-2 sm:flex sm:w-auto sm:flex-wrap" role="tablist" aria-label="Bereiche">
+		<nav class="grid w-full grid-cols-3 gap-2 sm:flex sm:w-auto sm:flex-wrap" aria-label="Bereiche der Verwaltung">
 			{{ range slice (slice "termine" "Termine") (slice "bestellungen" "Bestellungen") (slice "nachrichten" "Nachrichten") }}
-			<a href="{{ $.RelPermalink }}#{{ index . 0 }}" role="tab" data-tab="{{ index . 0 }}"
-			   class="manage-tab relative flex min-h-11 items-center justify-center gap-1 whitespace-nowrap rounded-full border-2 border-ink bg-white px-2 py-2 text-sm font-headline font-bold shadow-pop-sm hover:bg-lime aria-selected:bg-ink aria-selected:text-paper sm:px-5 sm:py-2.5 sm:text-base">{{ index . 1 }}{{ if eq (index . 0) "nachrichten" }}<span class="max-sm:absolute max-sm:-right-1.5 max-sm:-top-2.5 max-sm:[&>span]:ml-0" hx-get="/manage/api/messages/badge" hx-trigger="load, messages-changed from:body" hx-swap="innerHTML"></span>{{ end }}</a>
+			<a href="{{ $.RelPermalink }}#{{ index . 0 }}" data-tab="{{ index . 0 }}"
+			   class="manage-tab relative flex min-h-11 items-center justify-center gap-1 whitespace-nowrap rounded-full border-2 border-ink bg-white px-2 py-2 text-sm font-headline font-bold shadow-pop-sm hover:bg-lime aria-[current=true]:bg-ink aria-[current=true]:text-paper sm:px-5 sm:py-2.5 sm:text-base">{{ index . 1 }}{{ if eq (index . 0) "nachrichten" }}<span class="max-sm:absolute max-sm:-right-1.5 max-sm:-top-2.5 max-sm:[&>span]:ml-0" hx-get="/manage/api/messages/badge" hx-trigger="load, messages-changed from:body" hx-swap="innerHTML"></span>{{ end }}</a>
 			{{ end }}
 		</nav>
 	</div>
 </section>
 
 <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6">
+	<!-- Ansagen für Bildschirmleser nach htmx-Aktionen ("gespeichert", Fehler …) -->
+	<p id="manage-live" class="sr-only" role="status"></p>
 	<p id="manage-error" hidden class="mb-8 rounded-2xl border-2 border-ink bg-lime px-5 py-4 font-semibold" role="alert"></p>
 
-	<section id="panel-termine" data-panel="termine">
+	<section id="panel-termine" data-panel="termine" aria-label="Termine" tabindex="-1" class="focus:outline-none">
 		<div hx-get="/manage/api/events" hx-trigger="load" hx-swap="outerHTML">
-			<p class="text-ink/60">Termine werden geladen …</p>
+			<p class="text-ink/70" role="status">Termine werden geladen …</p>
 		</div>
 
 		<details class="mt-12 rounded-3xl border-2 border-ink/20 p-6">
@@ -34,21 +36,24 @@
   ort: Moritzbastei
   stadt: Leipzig
   link: https://…</pre>
-				<input type="file" name="yaml" accept=".yml,.yaml" required class="field">
+				<label class="block">
+					<span class="mb-1 block font-headline font-bold">YAML-Datei</span>
+					<input type="file" name="yaml" accept=".yml,.yaml" required class="field">
+				</label>
 				<button type="submit" class="btn-lilac">Importieren</button>
 			</form>
 		</details>
 	</section>
 
-	<section id="panel-bestellungen" data-panel="bestellungen" hidden>
+	<section id="panel-bestellungen" data-panel="bestellungen" aria-label="Bestellungen" tabindex="-1" class="focus:outline-none" hidden>
 		<div hx-get="/manage/api/orders" hx-trigger="load" hx-swap="outerHTML">
-			<p class="text-ink/60">Bestellungen werden geladen …</p>
+			<p class="text-ink/70" role="status">Bestellungen werden geladen …</p>
 		</div>
 	</section>
 
-	<section id="panel-nachrichten" data-panel="nachrichten" hidden>
+	<section id="panel-nachrichten" data-panel="nachrichten" aria-label="Nachrichten" tabindex="-1" class="focus:outline-none" hidden>
 		<div hx-get="/manage/api/messages" hx-trigger="load" hx-swap="outerHTML">
-			<p class="text-ink/60">Nachrichten werden geladen …</p>
+			<p class="text-ink/70" role="status">Nachrichten werden geladen …</p>
 		</div>
 	</section>
 </div>
@@ -56,13 +61,63 @@
 <script>
 	(() => {
 		// Reiter über die Adresse (#termine, #bestellungen, #nachrichten), damit Neuladen den Reiter behält
-		const show = () => {
+		const show = (moveFocus) => {
 			const name = location.hash.slice(1) || "termine"
 			document.querySelectorAll("[data-panel]").forEach(p => p.hidden = p.dataset.panel !== name)
-			document.querySelectorAll("[data-tab]").forEach(t => t.setAttribute("aria-selected", String(t.dataset.tab === name)))
+			document.querySelectorAll("[data-tab]").forEach(t => {
+				if (t.dataset.tab === name) t.setAttribute("aria-current", "true")
+				else t.removeAttribute("aria-current")
+			})
+			// Nach dem Umschalten an den Anfang des Bereichs (für Tastatur und Bildschirmleser)
+			if (moveFocus) document.getElementById("panel-" + name)?.focus({ preventScroll: true })
 		}
-		window.addEventListener("hashchange", show)
-		show()
+		window.addEventListener("hashchange", () => show(true))
+		show(false)
+
+		// Reiter Kommende/Vergangene mit Pfeiltasten wechseln (übliches Verhalten von Reitern)
+		document.addEventListener("keydown", e => {
+			const tab = e.target.closest?.("[data-scope-tab]")
+			if (!tab || !["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return
+			const tabs = [...tab.closest("[role=tablist]").querySelectorAll("[role=tab]")]
+			let i = tabs.indexOf(tab)
+			i = e.key === "Home" ? 0 : e.key === "End" ? tabs.length - 1 : (i + (e.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length
+			e.preventDefault()
+			tabs[i].focus()
+			tabs[i].click()
+		})
+
+		// htmx tauscht Teile der Seite aus. Steckte der Fokus im ausgetauschten Teil,
+		// wäre er danach verloren – dann sinnvoll weitergeben.
+		let hadFocus = false
+		document.body.addEventListener("htmx:beforeSwap", e => {
+			hadFocus = !!e.detail.target?.contains(document.activeElement)
+		})
+		const live = document.getElementById("manage-live")
+		document.body.addEventListener("htmx:afterSettle", e => {
+			// Neu eingefügte Meldungen ansagen (frisch eingefügte Live-Regionen sagen Bildschirmleser oft nicht an)
+			const msg = e.detail.elt?.querySelector?.("[data-announce]")
+			if (msg) {
+				live.textContent = ""
+				setTimeout(() => { live.textContent = msg.textContent.trim() }, 50)
+			}
+			if (!hadFocus) return
+			hadFocus = false
+			const el = e.detail.elt
+			if (el?.id === "events-panel" && el.isConnected) {
+				// Nach "Termin speichern": zurück ins erste Feld (bei Fehler) bzw. bereit für den nächsten Termin
+				return document.querySelector("#neuer-termin input")?.focus()
+			}
+			if (el && el.isConnected && el.id && document.getElementById(el.id)) {
+				const fresh = document.getElementById(el.id)
+				// Bearbeiten-Formular → erstes Feld; Zeile nach Speichern/Abbrechen → "Bearbeiten"
+				const next = fresh.matches("form[hx-put]") ? fresh.querySelector("input")
+					: fresh.querySelector("[aria-invalid=true], [role=alert]") ? fresh.querySelector("input")
+					: fresh.querySelector("[hx-get$='/edit'], button, a[href]")
+				if (next) return next.focus()
+			}
+			// Gelöscht o. ä.: zurück zum Anfang des aktuellen Bereichs
+			document.querySelector("[data-panel]:not([hidden])")?.focus()
+		})
 
 		// Termine: Kommende/Vergangene ohne Nachladen umschalten.
 		// Jede Liste merkt sich, wie weit man in ihr gescrollt hatte.
@@ -80,11 +135,14 @@
 			const to = tab.dataset.scopeTab
 			if (from === to) return
 			// Anfang der Listen (direkt unter der Reiterleiste)
-			const bar = panel.querySelector("[role=tablist]")
+			const bar = panel.querySelector("[role=tablist]").parentElement
 			const listTop = panel.querySelector("[data-scope-list]").parentElement.getBoundingClientRect().top + window.scrollY - bar.offsetHeight - 80
 			scrollPos[from] = window.scrollY
 			panel.dataset.scope = to
-			panel.querySelectorAll("[data-scope-tab]").forEach(t => t.setAttribute("aria-selected", String(t === tab)))
+			panel.querySelectorAll("[data-scope-tab]").forEach(t => {
+				t.setAttribute("aria-selected", String(t === tab))
+				t.tabIndex = t === tab ? 0 : -1
+			})
 			panel.querySelectorAll("[data-scope-list]").forEach(l => l.hidden = l.dataset.scopeList !== to)
 			// Zurück an die gemerkte Stelle – oder an den Anfang der Liste, falls man weiter unten war
 			const target = scrollPos[to] ?? Math.min(window.scrollY, Math.max(0, listTop))

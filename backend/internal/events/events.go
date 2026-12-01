@@ -32,6 +32,14 @@ type Handler struct {
 	InternalFS fs.FS // in Produktion das eingebettete embed.FS aus main.go
 }
 
+var weekdaysLong = [...]string{"Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"}
+var monthsLong = [...]string{"Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"}
+
+// longDate schreibt ein Datum für Bildschirmleser aus: "Samstag, 12. Dezember 2026".
+func longDate(t time.Time) string {
+	return fmt.Sprintf("%s, %d. %s %d", weekdaysLong[t.Weekday()], t.Day(), monthsLong[t.Month()-1], t.Year())
+}
+
 func formatTime(s time.Time) template.HTML {
 	return template.HTML(s.Format("02.01.2006"))
 }
@@ -434,6 +442,8 @@ func (h *Handler) PublicLoad(w http.ResponseWriter, r *http.Request) {
 		// this can be done prettier => see checklist-tool
 		tmpl := template.Must(template.New("events-range.html").Funcs(template.FuncMap{
 			"formatTime": formatTime,
+			"isoDate":    func(t time.Time) string { return t.Format("2006-01-02") },
+			"longDate":   longDate,
 		}).ParseFS(h.InternalFS, "internal/events/templates/events-range.html"))
 		err = tmpl.Execute(w, map[string]any{
 			"Events": events,

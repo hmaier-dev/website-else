@@ -15,7 +15,7 @@
 		<input type="date" name="date" value="{{ .Date }}" required class="field">
 	</label>
 	<label class="sm:col-span-3">
-		<span class="mb-1 block font-headline font-bold">Beginn <span class="font-body font-normal text-ink/50">(optional)</span></span>
+		<span class="mb-1 block font-headline font-bold">Beginn <span class="font-body font-normal text-ink/70">(optional)</span></span>
 		<input type="time" name="time" value="{{ .Time }}" class="field">
 	</label>
 	<label class="sm:col-span-3">
@@ -27,9 +27,9 @@
 		<input name="city" value="{{ .City }}" required placeholder="z. B. Leipzig" class="field">
 	</label>
 	<label class="sm:col-span-6">
-		<span class="mb-1 block font-headline font-bold">Link oder Hinweis <span class="font-body font-normal text-ink/50">(optional)</span></span>
+		<span class="mb-1 block font-headline font-bold">Link oder Hinweis <span class="font-body font-normal text-ink/70">(optional)</span></span>
 		<input type="text" name="link" value="{{ .Link }}" maxlength="500" placeholder="https://… oder z. B. Eintritt: Spendenbasis" class="field">
-		<span class="mt-1 block text-sm text-ink/60">Ein Link wird zum Knopf „Mehr Infos“, ein kurzer Text erscheint als Hinweis.</span>
+		<span class="mt-1 block text-sm text-ink/75">Ein Link wird zum Knopf „Mehr Infos“, ein kurzer Text erscheint als Hinweis.</span>
 	</label>
 </div>
 {{ end }}
@@ -43,46 +43,48 @@
 */}}
 <div id="events-panel" class="events-lists" data-scope="{{ .Scope }}">
 
-	<div role="tablist" aria-label="Termine filtern"
-	     class="sticky top-[4.25rem] z-30 -mx-4 flex items-center gap-2 border-b-2 border-ink bg-paper/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
-		<button type="button" role="tab" data-scope-tab="upcoming" aria-controls="list-upcoming" aria-selected="{{ eq .Scope "upcoming" }}"
+	<div class="sticky top-[4.25rem] z-30 -mx-4 flex flex-wrap items-center gap-2 border-b-2 border-ink bg-paper/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
+	<div role="tablist" aria-label="Termine" class="flex items-center gap-2">
+		<button type="button" role="tab" id="tab-upcoming" data-scope-tab="upcoming" aria-controls="list-upcoming" aria-selected="{{ eq .Scope "upcoming" }}" tabindex="{{ if eq .Scope "upcoming" }}0{{ else }}-1{{ end }}"
 		        class="inline-flex min-h-11 items-center justify-center sm:min-h-0 whitespace-nowrap rounded-full border-2 border-ink bg-white px-3 py-1.5 text-sm font-headline font-bold transition-colors hover:bg-lilac-200 aria-selected:bg-ink aria-selected:text-paper sm:px-5 sm:py-2 sm:text-base">
-			Kommende <span class="ml-1 opacity-70">{{ len .Upcoming }}</span>
+			Kommende <span class="ml-1 opacity-80"><span class="sr-only">(</span>{{ len .Upcoming }}<span class="sr-only">)</span></span>
 		</button>
-		<button type="button" role="tab" data-scope-tab="past" aria-controls="list-past" aria-selected="{{ eq .Scope "past" }}"
+		<button type="button" role="tab" id="tab-past" data-scope-tab="past" aria-controls="list-past" aria-selected="{{ eq .Scope "past" }}" tabindex="{{ if eq .Scope "past" }}0{{ else }}-1{{ end }}"
 		        class="inline-flex min-h-11 items-center justify-center sm:min-h-0 whitespace-nowrap rounded-full border-2 border-ink bg-white px-3 py-1.5 text-sm font-headline font-bold transition-colors hover:bg-lilac-200 aria-selected:bg-ink aria-selected:text-paper sm:px-5 sm:py-2 sm:text-base">
-			Vergangene <span class="ml-1 opacity-70">{{ len .Past }}</span>
+			Vergangene <span class="ml-1 opacity-80"><span class="sr-only">(</span>{{ len .Past }}<span class="sr-only">)</span></span>
 		</button>
+	</div>
 		<button type="button" data-scroll-to="neuer-termin"
-		        class="inline-flex min-h-11 items-center justify-center sm:min-h-0 ml-auto whitespace-nowrap rounded-full border-2 border-ink bg-lime px-3 py-1.5 text-sm font-headline font-bold sm:px-4 sm:py-2 sm:text-base lg:hidden">+ Neu</button>
+		        class="inline-flex min-h-11 items-center justify-center sm:min-h-0 ml-auto whitespace-nowrap rounded-full border-2 border-ink bg-lime px-3 py-1.5 text-sm font-headline font-bold sm:px-4 sm:py-2 sm:text-base lg:hidden"><span aria-hidden="true">+&nbsp;</span>Neu<span class="sr-only">er Termin</span></button>
 	</div>
 
 	<div class="mt-6 grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:items-start">
 
 		<!-- Listen: auf dem Handy zuerst, auf dem Desktop rechts -->
-		<section class="lg:order-2">
-			{{ with .Flash }}<p class="mb-4 rounded-2xl border-2 border-ink bg-lime px-4 py-3 font-semibold" role="status">✓ {{ . }}</p>{{ end }}
-			<div id="list-upcoming" role="tabpanel" data-scope-list="upcoming" {{ if ne .Scope "upcoming" }}hidden{{ end }} class="space-y-4">
+		<section class="lg:order-2" aria-labelledby="termine-liste">
+			<h2 id="termine-liste" class="sr-only">Terminliste</h2>
+			<div>{{ with .Flash }}<p data-announce class="mb-4 rounded-2xl border-2 border-ink bg-lime px-4 py-3 font-semibold"><span aria-hidden="true">✓ </span>{{ . }}</p>{{ end }}</div>
+			<div id="list-upcoming" role="tabpanel" aria-labelledby="tab-upcoming" tabindex="-1" data-scope-list="upcoming" {{ if ne .Scope "upcoming" }}hidden{{ end }} class="space-y-4">
 				{{ range .Upcoming }}
 					{{ template "event-row" . }}
 				{{ else }}
-					<p class="rounded-3xl border-2 border-dashed border-ink/30 p-8 text-center text-ink/60">Keine kommenden Termine. Leg einen neuen an!</p>
+					<p class="rounded-3xl border-2 border-dashed border-ink/30 p-8 text-center text-ink/70">Keine kommenden Termine. Leg einen neuen an!</p>
 				{{ end }}
 			</div>
-			<div id="list-past" role="tabpanel" data-scope-list="past" {{ if ne .Scope "past" }}hidden{{ end }} class="space-y-4">
+			<div id="list-past" role="tabpanel" aria-labelledby="tab-past" tabindex="-1" data-scope-list="past" {{ if ne .Scope "past" }}hidden{{ end }} class="space-y-4">
 				{{ range .Past }}
 					{{ template "event-row" . }}
 				{{ else }}
-					<p class="rounded-3xl border-2 border-dashed border-ink/30 p-8 text-center text-ink/60">Noch keine vergangenen Termine.</p>
+					<p class="rounded-3xl border-2 border-dashed border-ink/30 p-8 text-center text-ink/70">Noch keine vergangenen Termine.</p>
 				{{ end }}
 			</div>
 		</section>
 
 		<!-- Formular: auf dem Desktop links, bleibt unter der Reiterleiste stehen -->
 		<form id="neuer-termin" hx-post="/manage/api/events" hx-target="#events-panel" hx-swap="outerHTML"
-		      class="card-pop scroll-mt-12 space-y-5 p-6 sm:p-8 lg:order-1 lg:sticky lg:top-[9.5rem]">
-			<h2 class="text-2xl font-extrabold tracking-tight">Neuer Termin</h2>
-			{{ with .Error }}<p class="rounded-2xl border-2 border-ink bg-lilac-200 px-4 py-3 font-semibold" role="alert">{{ . }}</p>{{ end }}
+		      aria-labelledby="neuer-termin-titel" class="card-pop scroll-mt-12 space-y-5 p-6 sm:p-8 lg:order-1 lg:sticky lg:top-[9.5rem]">
+			<h2 id="neuer-termin-titel" class="text-2xl font-extrabold tracking-tight">Neuer Termin</h2>
+			{{ with .Error }}<p data-announce class="rounded-2xl border-2 border-ink bg-lilac-200 px-4 py-3 font-semibold" role="alert">{{ . }}</p>{{ end }}
 			{{ template "event-fields" .Form }}
 			<button type="submit" class="btn-ink w-full !py-4">Termin speichern</button>
 		</form>
@@ -92,33 +94,36 @@
 
 {{ define "event-row" }}
 <article id="event-{{ .ID }}" class="flex flex-wrap items-start gap-x-4 gap-y-3 rounded-3xl border-2 border-ink bg-white p-4 sm:flex-nowrap sm:p-5">
-	<div class="w-20 shrink-0 rounded-2xl border-2 border-ink bg-lilac-200 py-2 text-center">
-		<p class="text-xs font-bold uppercase">{{ weekday .Date }}</p>
-		<p class="font-headline text-2xl font-extrabold leading-none">{{ day .Date }}</p>
-		<p class="text-xs font-bold uppercase">{{ month .Date }} {{ year .Date }}</p>
-	</div>
-	<div class="min-w-0 flex-1">
+	<div class="min-w-0 flex-1 sm:order-2">
 		<h3 class="hyphens-auto break-words font-headline text-lg font-extrabold leading-tight sm:text-xl" lang="de">{{ .Name }}</h3>
 		<p class="mt-1 hyphens-auto break-words text-ink/70" lang="de">{{ .Place }}, {{ .City }}{{ with .Time }} · {{ . }} Uhr{{ end }}</p>
-		{{ with .Link }}<a href="{{ . }}" target="_blank" rel="noopener" class="mt-1 block truncate py-1 text-sm font-semibold text-lilac-700 underline">{{ . }}</a>{{ end }}
-		{{ with .Note }}<p class="mt-1 text-sm italic text-ink/60">{{ . }}</p>{{ end }}
+		{{ with .Link }}<a href="{{ . }}" target="_blank" rel="noopener" class="mt-1 block truncate py-1 text-sm font-semibold text-lilac-700 underline">{{ . }}<span class="sr-only"> (öffnet in neuem Tab)</span></a>{{ end }}
+		{{ with .Note }}<p class="mt-1 text-sm italic text-ink/70">{{ . }}</p>{{ end }}
 	</div>
-	<div class="flex w-full gap-2 sm:w-auto sm:shrink-0 [&>button]:flex-1 sm:[&>button]:flex-none">
+	<p class="order-first w-20 shrink-0 rounded-2xl border-2 border-ink bg-lilac-200 py-2 text-center">
+		<time datetime="{{ .Date.Format "2006-01-02" }}">
+			<span class="sr-only">{{ longDate .Date }}</span>
+			<span aria-hidden="true" class="block text-xs font-bold uppercase">{{ weekday .Date }}</span>
+			<span aria-hidden="true" class="block font-headline text-2xl font-extrabold leading-none">{{ day .Date }}</span>
+			<span aria-hidden="true" class="block text-xs font-bold uppercase">{{ month .Date }} {{ year .Date }}</span>
+		</time>
+	</p>
+	<div class="flex w-full gap-2 sm:order-3 sm:w-auto sm:shrink-0 [&>button]:flex-1 sm:[&>button]:flex-none">
 		<button type="button" hx-get="/manage/api/events/{{ .ID }}/edit" hx-target="#event-{{ .ID }}" hx-swap="outerHTML"
-		        class="inline-flex min-h-11 items-center justify-center sm:min-h-0 rounded-full border-2 border-ink bg-white px-4 py-1.5 text-sm font-bold hover:bg-lime">Bearbeiten</button>
+		        class="inline-flex min-h-11 items-center justify-center sm:min-h-0 rounded-full border-2 border-ink bg-white px-4 py-1.5 text-sm font-bold hover:bg-lime">Bearbeiten<span class="sr-only">: {{ .Name }}</span></button>
 		<button type="button" hx-delete="/manage/api/events/{{ .ID }}" hx-target="#event-{{ .ID }}" hx-swap="outerHTML"
 		        hx-confirm="„{{ .Name }}“ am {{ .Date.Format "02.01.2006" }} wirklich löschen?"
-		        class="inline-flex min-h-11 items-center justify-center sm:min-h-0 rounded-full border-2 border-ink bg-white px-4 py-1.5 text-sm font-bold hover:bg-ink hover:text-paper">Löschen</button>
+		        class="inline-flex min-h-11 items-center justify-center sm:min-h-0 rounded-full border-2 border-ink bg-white px-4 py-1.5 text-sm font-bold hover:bg-ink hover:text-paper">Löschen<span class="sr-only">: {{ .Name }}</span></button>
 	</div>
 </article>
 {{ end }}
 
 {{ define "event-edit" }}
-<form id="event-{{ .ID }}" hx-put="/manage/api/events/{{ .ID }}" hx-target="this" hx-swap="outerHTML"
+<form id="event-{{ .ID }}" aria-label="Termin bearbeiten" hx-put="/manage/api/events/{{ .ID }}" hx-target="this" hx-swap="outerHTML"
       class="space-y-5 rounded-3xl border-2 border-ink bg-lilac-100 p-5 shadow-pop-sm">
-	{{ with .Error }}<p class="rounded-2xl border-2 border-ink bg-white px-4 py-3 font-semibold" role="alert">{{ . }}</p>{{ end }}
+	{{ with .Error }}<p data-announce class="rounded-2xl border-2 border-ink bg-white px-4 py-3 font-semibold" role="alert">{{ . }}</p>{{ end }}
 	{{ template "event-fields" .Form }}
-	<div class="flex flex-wrap gap-3">
+	<div class="flex flex-wrap gap-3" data-edit-actions>
 		<button type="submit" class="btn-ink">Speichern</button>
 		<button type="button" hx-get="/manage/api/events/{{ .ID }}" hx-target="#event-{{ .ID }}" hx-swap="outerHTML" class="btn-lilac">Abbrechen</button>
 	</div>

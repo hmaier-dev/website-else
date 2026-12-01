@@ -1,12 +1,13 @@
 {{ define "orders-panel" }}
 <div id="orders-panel">
-	<div class="mb-6 flex flex-wrap items-center gap-2" role="tablist">
-		<button type="button" role="tab" aria-selected="{{ eq .Status "paid" }}"
+	<h2 class="sr-only">Bestellungen</h2>
+	<div class="mb-6 flex flex-wrap items-center gap-2" role="group" aria-label="Ansicht">
+		<button type="button" aria-pressed="{{ eq .Status "paid" }}"
 		        hx-get="/manage/api/orders?status=paid" hx-target="#orders-panel" hx-swap="outerHTML"
 		        class="inline-flex min-h-11 items-center justify-center sm:min-h-0 rounded-full border-2 border-ink px-5 py-2 font-headline font-bold {{ if eq .Status "paid" }}bg-ink text-paper{{ else }}bg-white hover:bg-lilac-200{{ end }}">
-			Zu versenden <span class="ml-1 opacity-70">{{ .Open }}</span>
+			Zu versenden <span class="ml-1 opacity-80"><span class="sr-only">(</span>{{ .Open }}<span class="sr-only">)</span></span>
 		</button>
-		<button type="button" role="tab" aria-selected="{{ eq .Status "shipped" }}"
+		<button type="button" aria-pressed="{{ eq .Status "shipped" }}"
 		        hx-get="/manage/api/orders?status=shipped" hx-target="#orders-panel" hx-swap="outerHTML"
 		        class="inline-flex min-h-11 items-center justify-center sm:min-h-0 rounded-full border-2 border-ink px-5 py-2 font-headline font-bold {{ if eq .Status "shipped" }}bg-ink text-paper{{ else }}bg-white hover:bg-lilac-200{{ end }}">
 			Versendet
@@ -19,7 +20,7 @@
 			<div class="flex flex-wrap items-start justify-between gap-2">
 				<div>
 					<h3 class="font-headline text-2xl font-extrabold">{{ orderNumber .ID }}</h3>
-					<p class="text-sm text-ink/60">bezahlt am {{ date .When }}</p>
+					<p class="text-sm text-ink/70">bezahlt am {{ date .When }}</p>
 				</div>
 				<span class="sticker {{ if eq .Status "shipped" }}bg-lilac-200{{ end }}">{{ if eq .Status "shipped" }}versendet{{ else }}{{ euro .TotalCents }}{{ end }}</span>
 			</div>
@@ -34,25 +35,25 @@
 
 			<div class="mt-5 grid flex-1 gap-4 sm:grid-cols-2">
 				<div>
-					<p class="mb-1 text-xs font-bold uppercase tracking-widest text-ink/50">Lieferadresse</p>
+					<h4 class="mb-1 text-xs font-bold uppercase tracking-widest !text-ink/70">Lieferadresse</h4>
 					<p class="whitespace-pre-line">{{ .ShippingAddress }}</p>
 				</div>
 				<div>
-					<p class="mb-1 text-xs font-bold uppercase tracking-widest text-ink/50">Kontakt</p>
+					<h4 class="mb-1 text-xs font-bold uppercase tracking-widest !text-ink/70">Kontakt</h4>
 					<a href="mailto:{{ .PayerEmail }}?subject=Deine Bestellung {{ orderNumber .ID }}" class="inline-block break-all py-1 font-semibold underline">{{ .PayerEmail }}</a>
-					<p class="mt-2 text-xs text-ink/50">PayPal: {{ .CaptureID }}</p>
+					<p class="mt-2 text-xs text-ink/70">PayPal: {{ .CaptureID }}</p>
 				</div>
 			</div>
 
 			{{ if eq .Status "paid" }}
 			<button type="button" hx-post="/manage/api/orders/{{ .ID }}/shipped" hx-target="#orders-panel" hx-swap="outerHTML"
-			        hx-confirm="{{ orderNumber .ID }} als versendet markieren?" class="btn-accent mt-6 w-full">Als versendet markieren ✓</button>
+			        hx-confirm="{{ orderNumber .ID }} als versendet markieren?" class="btn-accent mt-6 w-full">Als versendet markieren<span class="sr-only">: {{ orderNumber .ID }}</span> <span aria-hidden="true">✓</span></button>
 			{{ else if .ShippedAt.Valid }}
-			<p class="mt-6 text-sm text-ink/60">Versendet am {{ date .ShippedAt.Time }}</p>
+			<p class="mt-6 text-sm text-ink/70">Versendet am {{ date .ShippedAt.Time }}</p>
 			{{ end }}
 		</article>
 	{{ else }}
-		<p class="rounded-3xl border-2 border-dashed border-ink/30 p-8 text-center text-ink/60 lg:col-span-2">
+		<p class="rounded-3xl border-2 border-dashed border-ink/30 p-8 text-center text-ink/70 lg:col-span-2">
 			{{ if eq .Status "paid" }}Keine offenen Bestellungen. 🎉{{ else }}Noch nichts versendet.{{ end }}
 		</p>
 	{{ end }}

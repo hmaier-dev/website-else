@@ -110,6 +110,7 @@
   body {
     @apply bg-paper text-ink font-body antialiased;
     font-optical-sizing: auto;
+    overflow-wrap: break-word;
   }
   ::selection {
     @apply bg-lime text-ink;
@@ -118,6 +119,9 @@
   h1, h2, h3, h4, h5 {
     @apply font-headline text-ink;
     text-wrap: balance;
+    /* Lange Wörter umbrechen statt seitlich überzustehen (Handy, große Schrift) */
+    overflow-wrap: break-word;
+    hyphens: auto;
   }
 
   p {
@@ -129,6 +133,29 @@
   :focus-visible {
     @apply outline-3 outline-offset-2 outline-lilac-600;
   }
+  /* Auf dunklem Grund (Footer, Kontaktkasten) ist Flieder zu dunkel → Neon-Grün */
+  .bg-ink :focus-visible {
+    @apply outline-lime;
+  }
+
+  /* Links im Fließtext sind immer unterstrichen (nicht nur über die Farbe erkennbar) */
+  a:not([class]) {
+    @apply underline underline-offset-2;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Laufbänder: anhaltbar (WCAG 2.2.2). Steht still bei Maus darüber,
+   bei Tastaturfokus auf dem Anhalten-Knopf, bei "Bewegung reduzieren"
+   im System und wenn man auf "Anhalten" gedrückt hat.
+   -------------------------------------------------------------------------- */
+.marquee:hover .animate-marquee,
+.marquee:focus-within .animate-marquee,
+html[data-motion="off"] .animate-marquee {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee { animation: none !important; }
 }
 
 /* --------------------------------------------------------------------------
@@ -199,8 +226,10 @@
   /* Formularfelder */
   .field {
     @apply w-full rounded-2xl border-2 border-ink bg-white px-4 py-3 text-base text-ink
-           placeholder:text-ink/40 transition-shadow
-           focus:outline-none focus:shadow-pop-sm focus:border-ink;
+           placeholder:text-ink/60 transition-shadow
+           focus:shadow-pop-sm focus:border-ink;
+    /* Fokus immer gut sichtbar – auch im Windows-Kontrastmodus, wo Schatten wegfallen */
+    &:focus { @apply outline-3 outline-offset-2 outline-lilac-600; }
   }
 }
 
