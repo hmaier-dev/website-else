@@ -39,7 +39,10 @@
 	<div class="border-t border-paper/15">
 		<div class="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-6 text-sm text-paper/60 sm:flex-row sm:items-center sm:justify-between sm:px-6">
 			<p>© {{ now.Year }} Elisa Adam. Alle Rechte vorbehalten.</p>
-			<p><a href="{{ "/impressum" | relURL }}" class="hover:text-lime hover:underline">Impressum &amp; Datenschutz</a></p>
+			<p class="flex flex-wrap gap-x-6 gap-y-2">
+				<a href="{{ "/impressum" | relURL }}" class="hover:text-lime hover:underline">Impressum &amp; Datenschutz</a>
+				<a href="{{ "/impressum" | relURL }}#barrierefreiheit" class="hover:text-lime hover:underline">Barrierefreiheit</a>
+			</p>
 		</div>
 	</div>
 </footer>
