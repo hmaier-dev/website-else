@@ -1,0 +1,33 @@
+{{- /*
+Letzter Commit des Repos für den Footer ("Version 1a2b3c4 vom 01.12.2026").
+
+Beim Bauen mit Earthly kommen Hash und Zeit aus den Umgebungsvariablen
+HUGO_COMMIT (voller Hash) und HUGO_COMMIT_TIME (Unix-Zeit), siehe Earthfile.
+Lokal (hugo server) wird der Hash aus .git gelesen, falls vorhanden.
+*/ -}}
+{{- $hash := os.Getenv "HUGO_COMMIT" -}}
+{{- $ts := os.Getenv "HUGO_COMMIT_TIME" -}}
+{{- if and (not $hash) (fileExists ".git/HEAD") -}}
+  {{- $head := trim (readFile ".git/HEAD") " \n" -}}
+  {{- if hasPrefix $head "ref: " -}}
+    {{- $ref := strings.TrimPrefix "ref: " $head -}}
+    {{- $refFile := printf ".git/%s" $ref -}}
+    {{- if fileExists $refFile -}}
+      {{- $hash = trim (readFile $refFile) " \n" -}}
+    {{- else if fileExists ".git/packed-refs" -}}
+      {{- range split (readFile ".git/packed-refs") "\n" -}}
+        {{- if hasSuffix . (printf " %s" $ref) -}}{{- $hash = index (split . " ") 0 -}}{{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- else -}}
+    {{- $hash = $head -}}
+  {{- end -}}
+{{- end -}}
+{{- with $hash -}}
+<p>
+  Version
+  <a href="https://github.com/hmaier-dev/website-else/commit/{{ . }}" class="font-mono hover:text-lime hover:underline"
+     rel="noopener"><span class="sr-only">Commit </span>{{ substr . 0 7 }}</a>
+  {{- with $ts }}{{ with time.AsTime (int .) }} vom <time datetime="{{ .Format "2006-01-02" }}">{{ .Format "02.01.2006" }}</time>{{ end }}{{ end }}
+</p>
+{{- end -}}

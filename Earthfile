@@ -12,7 +12,11 @@ build:
   COPY tailwind.config.js tailwind.config.js
   RUN find ./content
   RUN find ./layouts
-  RUN hugo
+  # Letzter Commit für den Footer (layouts/_partials/version.html).
+  # Eingebaute Earthly-Variablen, müssen mit ARG angemeldet werden.
+  ARG EARTHLY_GIT_HASH
+  ARG EARTHLY_GIT_COMMIT_TIMESTAMP
+  RUN HUGO_COMMIT=$EARTHLY_GIT_HASH HUGO_COMMIT_TIME=$EARTHLY_GIT_COMMIT_TIMESTAMP hugo
   RUN ls -la public
   RUN find ./public
   # SAVE ARTIFACT ./public AS LOCAL ./public
