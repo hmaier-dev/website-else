@@ -59,5 +59,34 @@ Diese Website nutzt SSL-Verschlüsselung, um Ihre Daten zu schützen.
 
 Diese Datenschutzerklärung wird bei Änderungen der gesetzlichen Vorschriften oder des Angebots aktualisiert.
 
-  
+---
 
+## **Erklärung zur Barrierefreiheit** {#barrierefreiheit}
+
+Ich möchte, dass alle Menschen diese Website gut nutzen können – auch mit Bildschirmleser, nur mit der Tastatur, mit Vergrößerung oder auf dem Handy.
+
+### **Wie barrierefrei ist diese Website?**
+
+Die Website orientiert sich an den Web Content Accessibility Guidelines (WCAG) 2.2 auf Stufe AA. Sie ist nach meiner eigenen Prüfung **weitgehend barrierefrei**. Das heißt unter anderem:
+
+- Alle Seiten lassen sich vollständig mit der Tastatur bedienen. Ganz oben gibt es einen Link „Zum Inhalt springen“.
+- Texte haben ausreichend Kontrast und lassen sich bis 400 % vergrößern, ohne dass man seitlich scrollen muss.
+- Fotos haben Bildbeschreibungen.
+- Formulare, Warenkorb und Terminlisten geben Rückmeldungen auch an Bildschirmleser weiter.
+- Die Laufschriften lassen sich mit einem Knopf anhalten. Wer in seinem Gerät „Bewegung reduzieren“ eingestellt hat, sieht sie ohne Bewegung.
+
+### **Was noch nicht barrierefrei ist**
+
+- **Bezahlung mit PayPal:** Die Bezahl-Knöpfe und das Bezahlfenster stammen von PayPal. Auf deren Barrierefreiheit habe ich keinen Einfluss. Wenn Sie damit nicht zurechtkommen, schreiben Sie mir – wir finden einen anderen Weg.
+- **Verlinkte Seiten:** Links zu Veranstaltern oder zu Instagram führen auf Seiten anderer Anbieter, für deren Barrierefreiheit ich nicht verantwortlich bin.
+- **Leichte Sprache und Gebärdensprache:** Die Inhalte gibt es bisher nicht in Leichter Sprache oder Deutscher Gebärdensprache.
+
+### **Wie wurde das geprüft?**
+
+Diese Erklärung beruht auf einer Selbstbewertung vom Dezember 2026: Alle Seiten wurden mit dem Prüfwerkzeug axe-core nach WCAG 2.2 AA getestet, auf großen und kleinen Bildschirmen, und zusätzlich von Hand mit der Tastatur durchgegangen. Eine Prüfung durch eine externe Prüfstelle hat nicht stattgefunden.
+
+### **Barriere gefunden? Schreiben Sie mir!**
+
+Wenn Ihnen etwas auffällt, das Sie nicht oder nur schwer nutzen können, oder wenn Sie Inhalte in einer anderen Form brauchen, melden Sie sich gern per E-Mail an [elisa.adam@ymail.com](mailto:elisa.adam@ymail.com) oder über das [Kontaktformular](/kontakt/). Ich antworte so schnell wie möglich und versuche, die Barriere zu beseitigen.
+
+*Stand: Dezember 2026*
