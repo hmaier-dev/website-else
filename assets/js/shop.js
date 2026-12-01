@@ -95,7 +95,7 @@ function setupPicker(el) {
 		slider.style.setProperty('--fill', `${((picker.value - min) / (max - min || 1)) * 100}%`)
 		minus.disabled = picker.value <= min
 		plus.disabled = picker.value >= max
-		input.setAttribute('aria-valuenow', picker.value)
+		slider.setAttribute('aria-valuetext', `${fmt(picker.value)} Euro`)
 	}
 
 	// Auf das Raster der Schrittweite springen (12,30 → + → 13,00)
@@ -184,12 +184,12 @@ function render() {
 			<li class="flex items-center gap-3 py-3">
 				<div class="min-w-0 flex-1">
 					<p class="font-semibold leading-tight">${esc(p.name)}</p>
-					<p class="text-sm text-ink/60">${euro(price)}${flexible(p) ? ' · dein Preis' : ''}</p>
+					<p class="text-sm text-ink/70">${euro(price)}${flexible(p) ? ' · dein Preis' : ''}</p>
 				</div>
-				<div class="flex items-center rounded-full border-2 border-ink">
-					<button type="button" data-dec="${esc(id)}" class="h-8 w-8 rounded-full font-bold hover:bg-lilac-200" aria-label="Eins weniger">−</button>
-					<span class="w-6 text-center font-bold" aria-label="Menge">${q}</span>
-					<button type="button" data-inc="${esc(id)}" class="h-8 w-8 rounded-full font-bold hover:bg-lilac-200 disabled:opacity-30" aria-label="Eins mehr" ${q >= MAX_QTY ? 'disabled' : ''}>+</button>
+				<div class="flex items-center rounded-full border-2 border-ink" role="group" aria-label="Menge ${esc(p.name)}">
+					<button type="button" data-dec="${esc(id)}" class="h-10 w-10 rounded-full font-bold hover:bg-lilac-200" aria-label="${q === 1 ? 'Aus dem Warenkorb entfernen' : 'Eins weniger'}">−</button>
+					<span class="w-6 text-center font-bold"><span class="sr-only">Menge: </span>${q}</span>
+					<button type="button" data-inc="${esc(id)}" class="h-10 w-10 rounded-full font-bold hover:bg-lilac-200 disabled:opacity-30" aria-label="Eins mehr" ${q >= MAX_QTY ? 'disabled' : ''}>+</button>
 				</div>
 			</li>`
 	}).join('')
@@ -202,6 +202,18 @@ function render() {
 	const missing = data.free_shipping_from_cents - t.subtotal
 	hint.hidden = !(data.free_shipping_from_cents > 0 && missing > 0)
 	hint.textContent = `Noch ${euro(missing)} bis zum kostenlosen Versand.`
+}
+
+// Kurze Ansage für Bildschirmleser (Warenkorb geändert)
+function announce(text) {
+	const live = $('cart-live')
+	live.textContent = ''
+	setTimeout(() => { live.textContent = text }, 50)
+}
+
+const cartSummary = () => {
+	const t = totals()
+	return t.count === 0 ? 'Der Warenkorb ist leer.' : `Im Warenkorb: ${t.count} Artikel, gesamt ${euro(t.total)}.`
 }
 
 function showMessage(text) {
@@ -221,15 +233,33 @@ document.addEventListener('click', e => {
 		// Bei frei wählbarem Preis gilt der zuletzt gewählte Preis für alle Exemplare
 		cart[id] = { q: Math.min((cart[id] ? cart[id].q : 0) + 1, MAX_QTY), p: price }
 		saveCart()
-		add.textContent = 'Hinzugefügt ✓'
-		setTimeout(() => { add.textContent = 'In den Warenkorb' }, 1200)
+		announce(`„${products[id].name}“ liegt im Warenkorb. ${cartSummary()}`)
+		if (!add.dataset.label) add.dataset.label = add.innerHTML
+		add.innerHTML = 'Hinzugefügt <span aria-hidden="true">✓</span>'
+		clearTimeout(add._reset)
+		add._reset = setTimeout(() => { add.innerHTML = add.dataset.label }, 1200)
 		return
 	}
 	const qty = id => (cart[id] ? cart[id].q : 0)
+	// Nach dem Neuzeichnen den Fokus auf dem gleichen Knopf halten (sonst geht er verloren)
+	const refocus = (attr, id) => {
+		const again = document.querySelector(`[${attr}="${CSS.escape(id)}"]:not(:disabled)`)
+		;(again || $('cart-lines').querySelector('button') || $('warenkorb')).focus()
+	}
 	const inc = e.target.closest('[data-inc]')
-	if (inc) return setQty(inc.dataset.inc, qty(inc.dataset.inc) + 1)
+	if (inc) {
+		const id = inc.dataset.inc
+		setQty(id, qty(id) + 1)
+		announce(`${products[id].name}: ${qty(id)} Stück. ${cartSummary()}`)
+		return refocus('data-inc', id)
+	}
 	const dec = e.target.closest('[data-dec]')
-	if (dec) return setQty(dec.dataset.dec, qty(dec.dataset.dec) - 1)
+	if (dec) {
+		const id = dec.dataset.dec
+		setQty(id, qty(id) - 1)
+		announce(qty(id) > 0 ? `${products[id].name}: ${qty(id)} Stück. ${cartSummary()}` : `${products[id].name} entfernt. ${cartSummary()}`)
+		return refocus(qty(id) > 0 ? 'data-dec' : 'data-inc', id)
+	}
 })
 
 // --- PayPal ------------------------------------------------------------------
@@ -288,6 +318,7 @@ function loadPayPal() {
 				$('success-number').textContent = result.orderNumber
 				$('shop-success').hidden = false
 				$('shop-success').scrollIntoView({ behavior: 'smooth', block: 'center' })
+				$('shop-success').focus({ preventScroll: true })
 			},
 
 			onCancel: () => showMessage('Bezahlung abgebrochen. Dein Warenkorb ist noch da.'),

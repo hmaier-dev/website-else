@@ -1,0 +1,11 @@
+{{- /*
+Knopf zum Anhalten der Laufbänder (WCAG 2.2.2 "Pausieren, Beenden, Ausblenden").
+Gilt für alle Laufbänder der Seite gleichzeitig und wird im Browser gemerkt.
+Der umgebende Container braucht "relative". Das Skript steckt in baseof.html.
+*/ -}}
+<button type="button" data-motion-toggle aria-pressed="false"
+        class="absolute right-2 top-1/2 z-10 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full border-2 border-ink bg-white text-ink shadow-pop-sm hover:bg-lime">
+	<span class="sr-only">Laufschrift anhalten</span>
+	<svg data-icon-pause class="h-4 w-4" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="3" y="2" width="3.5" height="12" rx="1"/><rect x="9.5" y="2" width="3.5" height="12" rx="1"/></svg>
+	<svg data-icon-play class="hidden h-4 w-4" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 2.5v11a1 1 0 0 0 1.5.86l9-5.5a1 1 0 0 0 0-1.72l-9-5.5A1 1 0 0 0 4 2.5z"/></svg>
+</button>

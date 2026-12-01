@@ -53,17 +53,36 @@ function validLink(link) {
 	}
 }
 
+// Datum für Bildschirmleser ausgeschrieben ("Samstag, 12. Dezember 2026"),
+// optisch bleibt die kurze Kachel ("12 / DEZ"). <time> liefert das Datum maschinenlesbar.
+function dateBadge(date, dayClass, monthClass) {
+	const pad = n => String(n).padStart(2, '0')
+	const iso = isNaN(date) ? '' : `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
+	const long = isNaN(date) ? '' : date.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+	const abbr = isNaN(date) ? '' : date.toLocaleString('de-DE', { month: 'short' }).replace('.', '')
+	const day = isNaN(date) ? '' : date.getDate().toString().padStart(2, '0')
+	return `<time datetime="${iso}">
+		<span class="sr-only">${esc(long)}</span>
+		<span aria-hidden="true" class="${dayClass}">${day}</span>
+		<span aria-hidden="true" class="${monthClass}">${esc(abbr)}</span>
+	</time>`
+}
+
 function generateError() {
 	document.getElementById('event-name-hero').textContent = 'Termine konnten gerade nicht geladen werden.'
-	document.getElementById('next-events-cards-wrapper').innerHTML = `
-		<p class="card-pop col-span-full p-8 text-lg">Bitte versuch es gleich nochmal oder schau auf
-		<a class="font-semibold underline" href="https://www.instagram.com/einfach_else/">Instagram</a> vorbei.</p>`
+	const wrapper = document.getElementById('next-events-cards-wrapper')
+	wrapper.removeAttribute('aria-busy')
+	wrapper.innerHTML = `
+		<li class="card-pop col-span-full p-8 text-lg">Bitte versuch es gleich nochmal oder schau auf
+		<a class="font-semibold underline" href="https://www.instagram.com/einfach_else/">Instagram</a> vorbei.</li>`
 }
 
 function generateEmptyUpcoming() {
-	document.getElementById('next-events-cards-wrapper').innerHTML = `
-		<p class="card-pop col-span-full p-8 text-lg">Gerade sind keine weiteren Termine eingetragen. Schau bald wieder vorbei oder folge mir auf
-		<a class="font-semibold underline" href="https://www.instagram.com/einfach_else/">Instagram</a>.</p>`
+	const wrapper = document.getElementById('next-events-cards-wrapper')
+	wrapper.removeAttribute('aria-busy')
+	wrapper.innerHTML = `
+		<li class="card-pop col-span-full p-8 text-lg">Gerade sind keine weiteren Termine eingetragen. Schau bald wieder vorbei oder folge mir auf
+		<a class="font-semibold underline" href="https://www.instagram.com/einfach_else/">Instagram</a>.</li>`
 }
 
 function generateHero(event) {
@@ -75,6 +94,7 @@ function generateHero(event) {
 	const a = document.getElementById('hero-link')
 	if (link) {
 		a.href = link
+		document.getElementById('hero-link-name').textContent = ` zu „${event['Name']}“`
 		a.hidden = false
 	} else {
 		const nolink = document.getElementById('hero-nolink')
@@ -91,45 +111,46 @@ function generateUpcommingEvents(next) {
 	let html = ''
 	next.slice(1).forEach((event, i) => {
 		const date = new Date(event['Date'])
-		const abbr = date.toLocaleString('de-DE', { month: 'short' }).replace('.', '')
-		const day = date.getDate().toString().padStart(2, '0')
 		const link = validLink(event['Link'])
+		// Reihenfolge im Code = Vorlesereihenfolge: erst Name, dann Datum und Ort
 		html += `
-			<article class="card-pop group flex flex-col p-6 hover:-translate-y-1 hover:shadow-pop-lg">
-				<div class="mb-8 flex items-start justify-between">
-					<div class="${colors[i % colors.length]} rounded-2xl border-2 border-ink px-4 py-2 text-center">
-						<p class="font-headline text-3xl font-extrabold leading-none">${day}</p>
-						<p class="mt-1 text-xs font-bold uppercase tracking-widest">${esc(abbr)}</p>
+			<li class="card-pop group flex flex-col p-6 hover:-translate-y-1 hover:shadow-pop-lg">
+				<article class="flex flex-1 flex-col">
+					<h3 lang="de" class="order-2 hyphens-auto break-words font-headline text-2xl font-extrabold leading-tight">${esc(event['Name'])}</h3>
+					<div class="order-1 mb-8 flex items-start justify-between">
+						<p class="${colors[i % colors.length]} rounded-2xl border-2 border-ink px-4 py-2 text-center">
+							${dateBadge(date, 'block font-headline text-3xl font-extrabold leading-none', 'mt-1 block text-xs font-bold uppercase tracking-widest')}
+						</p>
+						<span class="text-3xl text-lilac-500 transition-transform group-hover:rotate-90" aria-hidden="true">✦</span>
 					</div>
-					<span class="text-3xl text-lilac-500 transition-transform group-hover:rotate-90" aria-hidden="true">✦</span>
-				</div>
-				<h3 lang="de" class="hyphens-auto break-words font-headline text-2xl font-extrabold leading-tight">${esc(event['Name'])}</h3>
-				<p class="mt-3 flex-1 text-ink/70">${esc(event['Place'])}, ${esc(event['City'])}</p>
-				${link
-					? `<a href="${esc(link)}" class="btn-lilac mt-6 w-full">Mehr Infos →</a>`
-					: `<p class="mt-6 rounded-full border-2 border-dashed border-ink/40 px-4 py-2.5 text-center font-headline font-bold text-ink/60">${esc(event['Note'] || texts.noLink)}</p>`}
-			</article>`
+					<p class="order-3 mt-3 flex-1 text-ink/80"><span class="sr-only">Ort: </span>${esc(event['Place'])}, ${esc(event['City'])}</p>
+					${link
+						? `<a href="${esc(link)}" class="btn-lilac order-4 mt-6 w-full">Mehr Infos<span class="sr-only"> zu „${esc(event['Name'])}“</span> <span aria-hidden="true">→</span></a>`
+						: `<p class="order-4 mt-6 rounded-full border-2 border-dashed border-ink/50 px-4 py-2.5 text-center font-headline font-bold text-ink/80">${esc(event['Note'] || texts.noLink)}</p>`}
+				</article>
+			</li>`
 	})
-	document.getElementById('next-events-cards-wrapper').innerHTML = html
+	const wrapper = document.getElementById('next-events-cards-wrapper')
+	wrapper.removeAttribute('aria-busy')
+	wrapper.innerHTML = html
 }
 
 function generatePreviousEvents(prev) {
 	let html = ''
 	for (const event of prev) {
 		const date = new Date(event['Date'])
-		const abbr = date.toLocaleString('de-DE', { month: 'short' }).replace('.', '')
-		const day = date.getDate().toString().padStart(2, '0')
+		// Vergangene Termine wirken über Rahmen und Hintergrund zurückgenommen –
+		// nicht über Transparenz, damit der Text gut lesbar bleibt (Kontrast).
 		html += `
-			<div class="flex items-center gap-6 rounded-2xl border-2 border-ink/15 bg-white p-5 opacity-70 transition-all hover:border-ink hover:opacity-100">
-				<div class="w-14 shrink-0 text-center">
-					<p class="font-headline text-2xl font-extrabold leading-none">${day}</p>
-					<p class="text-xs font-bold uppercase text-ink/60">${esc(abbr)}</p>
-				</div>
+			<li class="flex items-center gap-6 rounded-2xl border-2 border-ink/20 bg-paper p-5 transition-colors hover:border-ink">
+				<p class="w-14 shrink-0 text-center text-ink/80">
+					${dateBadge(date, 'block font-headline text-2xl font-extrabold leading-none', 'block text-xs font-bold uppercase')}
+				</p>
 				<div>
 					<h3 lang="de" class="hyphens-auto break-words font-headline text-lg font-bold">${esc(event['Name'])}</h3>
-					<p class="text-sm uppercase tracking-widest text-ink/60">${esc(event['Place'])} • ${esc(event['City'])}</p>
+					<p class="text-sm uppercase tracking-widest text-ink/75"><span class="sr-only">Ort: </span>${esc(event['Place'])} <span aria-hidden="true">•</span><span class="sr-only">,</span> ${esc(event['City'])}</p>
 				</div>
-			</div>`
+			</li>`
 	}
 	document.getElementById('prev-events-cards-wrapper').innerHTML = html
 }

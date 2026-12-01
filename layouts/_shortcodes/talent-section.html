@@ -4,7 +4,7 @@
 			<span class="sticker rotate-2 bg-lilac-300">Talente</span>
 			<h2 class="mt-5 text-5xl font-extrabold leading-none tracking-tight sm:text-7xl">Was ich <span class="marker">mache</span></h2>
 		</div>
-		<a href="{{ "/angebote" | relURL }}" class="btn-lilac self-start sm:self-auto">Alle Angebote →</a>
+		<a href="{{ "/angebote" | relURL }}" class="btn-lilac self-start sm:self-auto">Alle Angebote <span aria-hidden="true">→</span></a>
 	</div>
 	<div class="talents grid grid-cols-1 gap-10 md:grid-cols-2 [counter-reset:talent]">
 		{{ .Inner }}

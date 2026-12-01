@@ -8,10 +8,33 @@
 
 		{{ partial "nav.html" . }}
 
-		<main id="inhalt" class="flex-1">
+		<main id="inhalt" tabindex="-1" class="flex-1 focus:outline-none">
 			{{ block "main" . }}{{ end }}
 		</main>
 
 		{{ partial "footer.html" . }}
+
+		<script>
+			// Laufbänder anhalten/weiterlaufen lassen (Knopf: _partials/laufband-knopf.html)
+			(() => {
+				const root = document.documentElement
+				const apply = off => {
+					root.dataset.motion = off ? "off" : "on"
+					document.querySelectorAll("[data-motion-toggle]").forEach(b => {
+						b.setAttribute("aria-pressed", String(off))
+						b.querySelector(".sr-only").textContent = "Laufschrift anhalten"
+						b.querySelector("[data-icon-pause]").classList.toggle("hidden", off)
+						b.querySelector("[data-icon-play]").classList.toggle("hidden", !off)
+					})
+				}
+				apply(root.dataset.motion === "off")
+				document.addEventListener("click", e => {
+					if (!e.target.closest("[data-motion-toggle]")) return
+					const off = root.dataset.motion !== "off"
+					apply(off)
+					try { localStorage.setItem("else-motion", off ? "off" : "on") } catch (_) {}
+				})
+			})()
+		</script>
 	</body>
 </html>
