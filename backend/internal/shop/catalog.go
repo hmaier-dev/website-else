@@ -101,8 +101,13 @@ type HTTPCatalog struct {
 	fetchedAt time.Time
 }
 
+// NewHTTPCatalog lädt den Katalog von einer Adresse. Neben http(s):// geht auch
+// file:///pfad/zu/shop/index.json – praktisch, wenn die Website als Datei auf
+// demselben Rechner liegt (z. B. im Nix-Store, siehe nix/module.nix).
 func NewHTTPCatalog(url string) *HTTPCatalog {
-	return &HTTPCatalog{URL: url, TTL: 5 * time.Minute, Client: &http.Client{Timeout: 10 * time.Second}}
+	t := http.DefaultTransport.(*http.Transport).Clone()
+	t.RegisterProtocol("file", http.NewFileTransport(http.Dir("/")))
+	return &HTTPCatalog{URL: url, TTL: 5 * time.Minute, Client: &http.Client{Timeout: 10 * time.Second, Transport: t}}
 }
 
 func (h *HTTPCatalog) Get(ctx context.Context) (*Catalog, error) {

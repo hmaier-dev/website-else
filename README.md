@@ -54,6 +54,14 @@ Versionen von Hugo, Tailwind und Go stehen oben im `Dockerfile` (bitte `shell.ni
 | **Release** (`release.yml`) | ⚠️ nur von Hand | Images bauen und zu Docker Hub pushen |
 | **Deploy** (`deploy.yml`) | ⚠️ deaktiviert | Server per SSH aktualisieren; Einrichtung im Kopf der Datei |
 
+## Nix / NixOS
+Website und Backend lassen sich auch mit Nix bauen und per NixOS-Modul betreiben:
+```bash
+nix build .#website
+nix build .#backend
+```
+Anleitung fürs Modul (nginx, systemd, Authentik, Umzug der Datenbank): `nix/README.md`.
+
 ## Bilder: Fotograf:innen und Beschreibungen
 Alle Angaben zu Fotos stehen zentral in `data/bilder.yaml`. Pro Foto gibt es einen Eintrag:
 ```yaml
