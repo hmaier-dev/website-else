@@ -10,3 +10,6 @@ events.yml
 node_modules/
 resources/
 package-lock.json
+
+# Lockfile des Barrierefreiheitstests wird gebraucht (npm ci in der CI)
+!tests/a11y/package-lock.json
