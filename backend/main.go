@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"os"
 
 	"codeberg.org/schnelles_geraet/website-else/backend/internal/migrate"
 	"codeberg.org/schnelles_geraet/website-else/backend/internal/server"
@@ -48,7 +49,12 @@ func main() {
 	}
 	srv := server.New(sqlite, internalFS)
 
-	host := fmt.Sprintf("0.0.0.0:%s", port)
+	// LISTEN_ADDR z. B. "127.0.0.1:3000", damit das Backend nur lokal hinter
+	// dem Webserver erreichbar ist. Standard: alle Adressen, Port 3000 (Docker).
+	host := os.Getenv("LISTEN_ADDR")
+	if host == "" {
+		host = fmt.Sprintf("0.0.0.0:%s", port)
+	}
 	log.Printf("Starting tool on %s \n", host)
 	err = http.ListenAndServe(host, srv.Router)
 	if err != nil {
