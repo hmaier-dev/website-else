@@ -1,0 +1,17 @@
+# Nur das, was der Build wirklich braucht, landet im Build-Kontext.
+.git
+.github
+.hugo_build.lock
+hugo_stats.json
+public
+resources
+node_modules
+tests/a11y/node_modules
+ci
+**/sqlite.db
+**/*.db
+**/.secret
+**/bin
+events.yml
+Dockerfile
+.dockerignore

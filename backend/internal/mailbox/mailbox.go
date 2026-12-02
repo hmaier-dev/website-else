@@ -141,7 +141,6 @@ func (h *Handler) HandlerAllMessages(w http.ResponseWriter, r *http.Request) {
 	t.Render()
 }
 
-
 func (h *Handler) HandlerUnreadMessages(w http.ResponseWriter, r *http.Request) {
 	ctx := context.Background()
 

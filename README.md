@@ -20,31 +20,39 @@ If you want try out both parts together, you can run a traefik-instance which mi
 docker compose -f compose.example.yml up
 docker compose -f compose.example.yml down
 ```
-Make sure you build current images:
+Make sure you build current images (one `Dockerfile` for both, chosen with `--target`):
 ```bash
-## ./
-earthly +run --tag="local"
-## ./backend
-cd ./backend
-earthly +run --tag="v2"
+docker build --target website --build-arg BASE_URL=http://localhost/ -t hmaierdev/website-else:local .
+docker build --target backend -t hmaierdev/website-else-backend:local .
 ```
 
-## Publish a new image
-If you do any changes to the hugo project, run the following command:
+## Publish new images
+Beide Images kommen aus dem einen `Dockerfile` im Hauptverzeichnis. Die Adresse der Website
+(`baseURL`) wird beim Bauen übergeben – `hugo.toml` muss dafür **nicht** mehr geändert werden.
+
+**Über GitHub Actions (empfohlen):** Unter *Actions → Release (Docker Hub) → Run workflow*.
+Baut beide Images, setzt die Commit-Anzeige im Footer und pusht `latest` sowie `sha-<commit>`.
+Einmalig einrichten: siehe Kopf von `.github/workflows/release.yml`.
+
+**Von Hand:**
 ```bash
-earthly --push +run --tag="latest"
+docker login
+docker build --target website \
+  --build-arg HUGO_COMMIT=$(git rev-parse HEAD) --build-arg HUGO_COMMIT_TIME=$(git log -1 --format=%ct) \
+  -t hmaierdev/website-else:latest .
+docker build --target backend -t hmaierdev/website-else-backend:latest .
+docker push hmaierdev/website-else:latest
+docker push hmaierdev/website-else-backend:latest
 ```
-Before running this check which `baseURL` is set!
-```toml
-# For prod usage
-baseURL = "https://elisa-adam.com/"
-# For testing usage
-# baseURL = "http://localhost/"
-```
-If you have a valid auth-token for the container registry, the `--push`-flag will do push the image upstream.
-Beware: no tag is set and the new image will overwrite the old on.
+Versionen von Hugo, Tailwind und Go stehen oben im `Dockerfile` (bitte `shell.nix` gleich halten).
 
-
+## GitHub Actions
+| Workflow | Läuft | Was |
+|---|---|---|
+| **Go** (`go.yml`) | bei Änderungen in `backend/` | gofmt, go vet, Tests (mit `-race`), Build |
+| **Barrierefreiheit** (`accessibility.yml`) | bei jedem Push auf `main` und jedem PR | baut Website + Backend mit dem `Dockerfile` und prüft alle Seiten mit axe-core nach WCAG 2.2 AA (siehe `tests/a11y/README.md`) |
+| **Release** (`release.yml`) | ⚠️ nur von Hand | Images bauen und zu Docker Hub pushen |
+| **Deploy** (`deploy.yml`) | ⚠️ deaktiviert | Server per SSH aktualisieren; Einrichtung im Kopf der Datei |
 
 ## Bilder: Fotograf:innen und Beschreibungen
 Alle Angaben zu Fotos stehen zentral in `data/bilder.yaml`. Pro Foto gibt es einen Eintrag:

@@ -1,0 +1,85 @@
+# Barrierefreiheit: baut Website und Backend genau wie für den Server
+# (gleiches Dockerfile) und prüft alle Seiten mit axe-core nach WCAG 2.2 AA.
+# Einzelheiten und lokaler Aufruf: tests/a11y/README.md
+name: Barrierefreiheit
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: a11y-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  axe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: docker/setup-buildx-action@v3
+
+      # Entwürfe (z. B. den noch nicht veröffentlichten Shop) mitprüfen,
+      # damit Fehler auffallen, bevor eine Seite online geht.
+      - name: Website bauen (Dockerfile, Ziel "site")
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: site
+          build-args: |
+            BASE_URL=http://localhost:8099/
+            HUGO_FLAGS=--buildDrafts
+          outputs: type=local,dest=public
+          cache-from: type=gha,scope=site
+          cache-to: type=gha,scope=site,mode=max
+
+      - name: Backend bauen (Dockerfile, Ziel "backend")
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: backend
+          load: true
+          tags: website-else-backend:test
+          cache-from: type=gha,scope=backend
+          cache-to: type=gha,scope=backend,mode=max
+
+      - name: Backend starten
+        run: docker run -d --name backend -p 3000:3000 website-else-backend:test
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tests/a11y/package-lock.json
+
+      - name: Testwerkzeuge installieren
+        working-directory: tests/a11y
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Testserver starten
+        working-directory: tests/a11y
+        run: |
+          SITE_DIR="$GITHUB_WORKSPACE/public" node server.mjs > server.log 2>&1 &
+          for i in $(seq 1 30); do
+            curl -fs -o /dev/null http://localhost:8099/ && curl -fs -o /dev/null "http://localhost:8099/events/load?out=json" && exit 0
+            sleep 1
+          done
+          echo "::error::Testserver oder Backend antwortet nicht"; cat server.log; docker logs backend; exit 1
+
+      - name: Barrierefreiheit prüfen
+        working-directory: tests/a11y
+        run: npm test
+        env:
+          SITE_DIR: ${{ github.workspace }}/public
+
+      - name: Backend-Log bei Fehler
+        if: failure()
+        run: docker logs backend

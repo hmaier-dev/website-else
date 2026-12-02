@@ -1,0 +1,73 @@
+# Neue Images auf dem Server holen und Container neu starten.
+#
+# ⚠️ DEAKTIVIERT: Läuft nur, wenn man ihn unter "Actions" von Hand startet
+#    UND die Variable DEPLOY_ENABLED auf "true" steht. Für einen automatischen
+#    Deploy nach jedem erfolgreichen Release den Block "workflow_run:" unten
+#    einkommentieren.
+#
+# Einrichtung:
+#  1. Auf dem Server einen eigenen SSH-Schlüssel nur für den Deploy erlauben und
+#     ihn auf genau einen Befehl beschränken (~/.ssh/authorized_keys, eine Zeile):
+#       command="cd /pfad/zur/compose && docker compose pull website backend && docker compose up -d website backend",no-port-forwarding,no-agent-forwarding,no-pty ssh-ed25519 AAAA… github-deploy
+#     Dann kann ein geleakter Schlüssel nichts anderes, als die Website neu zu starten.
+#  2. Settings → Environments → "production" anlegen
+#     (optional: "Required reviewers", dann muss jeder Deploy freigegeben werden).
+#  3. Im Environment "production":
+#       Secret   DEPLOY_SSH_KEY      privater Schlüssel aus Schritt 1
+#       Secret   DEPLOY_KNOWN_HOSTS  Ausgabe von: ssh-keyscan -t ed25519 <server>
+#       Variable DEPLOY_HOST         z. B. elisa-adam.com
+#       Variable DEPLOY_USER         SSH-Benutzer
+#       Variable DEPLOY_ENABLED      true
+name: Deploy
+
+on:
+  workflow_dispatch:
+  # workflow_run:
+  #   workflows: ["Release (Docker Hub)"]
+  #   types: [completed]
+  #   branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: >-
+      vars.DEPLOY_ENABLED == 'true' &&
+      (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://elisa-adam.com/
+    steps:
+      - name: SSH vorbereiten
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy
+          chmod 600 ~/.ssh/deploy
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+      # Der eigentliche Befehl steht auf dem Server (command="…" in authorized_keys).
+      - name: Images holen und neu starten
+        env:
+          TARGET: ${{ vars.DEPLOY_USER }}@${{ vars.DEPLOY_HOST }}
+        run: ssh -i ~/.ssh/deploy -o BatchMode=yes "$TARGET"
+
+      - name: Website erreichbar?
+        run: |
+          for i in $(seq 1 12); do
+            curl -fsS -o /dev/null https://elisa-adam.com/ && curl -fsS -o /dev/null "https://elisa-adam.com/events/load?out=json" && echo "Website und Backend antworten." && exit 0
+            sleep 5
+          done
+          echo "::error::Website antwortet nach dem Deploy nicht"; exit 1
+
+      - name: Schlüssel entfernen
+        if: always()
+        run: rm -f ~/.ssh/deploy
