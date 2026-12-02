@@ -21,9 +21,8 @@ services:
     networks:
       - traefik-net
   website:
-    ## You need to build a version with 
-    ## baseURL = "http://localhost/"
-    ## earthly +run --tag="local"
+    ## Lokal bauen (Adresse localhost):
+    ## docker build --target website --build-arg BASE_URL=http://localhost/ -t hmaierdev/website-else:local .
     image: "hmaierdev/website-else:local"
     container_name: "website"
     restart: unless-stopped
@@ -49,6 +48,7 @@ services:
       # - "traefik.http.routers.website.entrypoints=websecure"
       # - "traefik.http.routers.website.tls=true"
   backend:
+    ## docker build --target backend -t hmaierdev/website-else-backend:local .
     image: "hmaierdev/website-else-backend:local"
     container_name: "backend"
     restart: "unless-stopped"

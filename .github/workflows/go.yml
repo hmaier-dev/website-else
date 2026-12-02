@@ -1,0 +1,51 @@
+# Go-Backend: Formatierung, statische Prüfung, Tests und Build.
+name: Go
+
+on:
+  push:
+    branches: [main]
+    paths: ["backend/**", ".github/workflows/go.yml"]
+  pull_request:
+    paths: ["backend/**", ".github/workflows/go.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: go-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+
+      - name: Formatierung (gofmt)
+        run: |
+          unformatted="$(gofmt -l .)"
+          if [ -n "$unformatted" ]; then
+            echo "::error::Bitte 'gofmt -w .' im Ordner backend ausführen. Betroffen:"
+            echo "$unformatted"
+            exit 1
+          fi
+
+      - name: go vet
+        run: go vet ./...
+
+      # -race findet gleichzeitige Zugriffe (z. B. auf den PayPal-Token-Cache).
+      # sqlite braucht cgo; der Ubuntu-Runner bringt den C-Compiler mit.
+      - name: Tests
+        run: go test -race -count=1 ./...
+
+      - name: Build
+        run: go build -o /dev/null .
